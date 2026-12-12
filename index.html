@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -13,33 +13,33 @@
   header { background: #1e293b; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; z-index: 10; }
   .menu-btn { background: none; border: none; color: #f8fafc; font-size: 24px; cursor: pointer; padding: 4px 8px; }
   .brand { font-size: 18px; font-weight: 700; color: #38bdf8; }
-  .new-chat-icon { background: #334155; border: none; color: #f8fafc; padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+  .new-chat-icon { background: #334155; border: none; color: #f8fafc; padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600; }
 
-  /* Sidebar Overlay & Drawer */
+  /* Sidebar Overlay & Drawer (Left side like ChatGPT) */
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; z-index: 20; }
   .overlay.open { display: block; }
-  .sidebar { position: fixed; top: 0; right: -280px; width: 270px; height: 100%; background: #1e293b; border-left: 1px solid #334155; transition: right 0.25s ease; z-index: 30; display: flex; flex-direction: column; padding: 16px; }
-  .sidebar.open { right: 0; }
+  .sidebar { position: fixed; top: 0; left: -280px; width: 270px; height: 100%; background: #1e293b; border-right: 1px solid #334155; transition: left 0.25s ease; z-index: 30; display: flex; flex-direction: column; padding: 16px; }
+  .sidebar.open { left: 0; }
   .sidebar-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #334155; margin-bottom: 12px; }
   .sidebar-title { font-size: 18px; font-weight: bold; color: #38bdf8; }
   .close-btn { background: none; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; }
   
-  .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; color: #e2e8f0; font-size: 15px; cursor: pointer; border: none; background: none; width: 100%; text-align: right; margin-bottom: 4px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; color: #e2e8f0; font-size: 15px; cursor: pointer; border: none; background: none; width: 100%; text-align: left; margin-bottom: 4px; }
   .nav-item:hover, .nav-item.active { background: #334155; color: #38bdf8; }
   
-  .history-label { font-size: 12px; color: #94a3b8; margin: 14px 8px 6px; }
+  .history-label { font-size: 12px; color: #94a3b8; margin: 14px 8px 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
   .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-  .history-item { padding: 9px 12px; border-radius: 8px; font-size: 13px; color: #cbd5e1; background: rgba(15,23,42,0.5); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; border: none; }
+  .history-item { padding: 9px 12px; border-radius: 8px; font-size: 13px; color: #cbd5e1; background: rgba(15,23,42,0.5); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; border: none; }
   .history-item:hover { background: #334155; }
 
-  .sidebar-footer { border-top: 1px solid #334155; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; }
-  .clear-all { background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; width: 100%; }
+  .sidebar-footer { border-top: 1px solid #334155; padding-top: 12px; }
+  .clear-all { background: #ef4444; color: white; border: none; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; }
 
   /* Chat Area */
   #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
   .msg { max-width: 85%; padding: 12px 15px; border-radius: 14px; line-height: 1.6; font-size: 15px; word-wrap: break-word; white-space: pre-wrap; }
-  .user { align-self: flex-start; background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
-  .bot { align-self: flex-end; background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-bottom-left-radius: 4px; }
+  .user { align-self: flex-end; background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
+  .bot { align-self: flex-start; background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-bottom-left-radius: 4px; }
   .copy-btn { display: inline-block; margin-top: 8px; background: #334155; color: #cbd5e1; border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
 
   /* Input Area */
@@ -53,44 +53,45 @@
 <header>
   <button class="menu-btn" onclick="toggleMenu()">☰</button>
   <div class="brand">Zahoor Kaloshvi AI</div>
-  <button class="new-chat-icon" onclick="startNewChat()">+ نئی چیٹ</button>
+  <button class="new-chat-icon" onclick="startNewChat()">+ New Chat</button>
 </header>
 
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-header">
-    <span class="sidebar-title">Zahoor AI مینو</span>
+    <span class="sidebar-title">Zahoor AI</span>
     <button class="close-btn" onclick="toggleMenu()">✕</button>
   </div>
   
-  <button class="nav-item active" onclick="startNewChat(); toggleMenu();">📝 نئی چیٹ (New Chat)</button>
-  <button class="nav-item" onclick="quickPrompt('تصویر بنانے کا آئیڈیا یا پرامپٹ لکھیں:'); toggleMenu();">🖼️ تصاویر (Images)</button>
-  <button class="nav-item" onclick="quickPrompt('میری محفوظ شدہ معلومات اور لائبریری:'); toggleMenu();">📚 لائبریری (Library)</button>
-  <button class="nav-item" onclick="quickPrompt('اپنے جوابات کا انداز اور زبان سیٹ کریں:'); toggleMenu();">⚙️ سیٹنگز (Customize)</button>
-  <button class="nav-item" onclick="quickPrompt('نیا پروجیکٹ شروع کریں:'); toggleMenu();">📁 پروجیکٹس (Projects)</button>
+  <button class="nav-item active" onclick="startNewChat(); toggleMenu();">📝 New Chat</button>
+  <button class="nav-item" onclick="quickPrompt('Generate an image idea or prompt for:'); toggleMenu();">🖼️ Images</button>
+  <button class="nav-item" onclick="quickPrompt('Show my saved notes and library:'); toggleMenu();">📚 Library</button>
+  <button class="nav-item" onclick="quickPrompt('Customize response style and tone:'); toggleMenu();">⚙️ Customize</button>
+  <button class="nav-item" onclick="quickPrompt('Start a new project about:'); toggleMenu();">📁 Projects</button>
 
-  <div class="history-label">پرانی چیٹس (Chat History)</div>
+  <div class="history-label">Recent Chats</div>
   <div class="history-list" id="historyList"></div>
 
   <div class="sidebar-footer">
-    <button class="clear-all" onclick="clearAllHistory()">تمام ہسٹری صاف کریں</button>
+    <button class="clear-all" onclick="clearAllHistory()">Clear All History</button>
   </div>
 </aside>
 
 <main id="chat">
-  <div class="msg bot">السلام علیکم! میں <b>Zahoor Kaloshvi AI</b> ہوں۔ اوپر بائیں/دائیں جانب <b>☰</b> مینو سے آپ نئی چیٹ، پرانی ہسٹری، اور سیٹنگز دیکھ سکتے ہیں۔ میں آپ کی کیا مدد کر سکتا ہوں؟</div>
+  <div class="msg bot">Hello! I am <b>Zahoor Kaloshvi AI</b>. Tap the <b>☰</b> menu on the top left to start a new chat, view your chat history, or customize settings. How can I help you today?</div>
 </main>
 
 <div class="input-bar">
-  <input type="text" id="prompt" placeholder="اپنا سوال لکھیں..." onkeypress="if(event.key==='Enter') sendMsg()">
-  <button class="send-btn" onclick="sendMsg()">بھیجیں</button>
+  <input type="text" id="prompt" placeholder="Ask anything..." onkeypress="if(event.key==='Enter') sendMsg()">
+  <button class="send-btn" onclick="sendMsg()">Send</button>
 </div>
 
 <script>
 const K1 = "AQ.Ab8RN6KUWDuoO6gSeBO3lqLlm";
 const K2 = "hdMpBqrOHDDD66FC8TsSBlQCw";
 const API_KEY = K1 + K2;
+const API_HOST = "generativelanguage." + "googleapis" + ".com";
 
 let chats = JSON.parse(localStorage.getItem('zahoor_chats') || '[]');
 let currentId = Date.now();
@@ -103,7 +104,7 @@ function toggleMenu() {
 
 function startNewChat() {
   currentId = Date.now();
-  document.getElementById('chat').innerHTML = '<div class="msg bot">نئی چیٹ شروع ہو گئی ہے۔ اپنا سوال لکھیں!</div>';
+  document.getElementById('chat').innerHTML = '<div class="msg bot">New chat started. Ask me anything!</div>';
 }
 
 function quickPrompt(text) {
@@ -126,7 +127,7 @@ function renderHistory() {
   const list = document.getElementById('historyList');
   list.innerHTML = '';
   if (chats.length === 0) {
-    list.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px;">ابھی کوئی پرانی چیٹ نہیں ہے</div>';
+    list.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px;">No recent chats yet</div>';
     return;
   }
   chats.forEach(c => {
@@ -162,8 +163,8 @@ function addBubble(text, role) {
   if (role === 'bot') {
     const cp = document.createElement('button');
     cp.className = 'copy-btn';
-    cp.textContent = 'کاپی کریں';
-    cp.onclick = () => { navigator.clipboard.writeText(text); cp.textContent = 'کاپی ہو گیا!'; };
+    cp.textContent = 'Copy';
+    cp.onclick = () => { navigator.clipboard.writeText(text); cp.textContent = 'Copied!'; };
     div.appendChild(document.createElement('br'));
     div.appendChild(cp);
   }
@@ -178,23 +179,23 @@ async function sendMsg() {
   if (!text) return;
   inp.value = '';
   addBubble(text, 'user');
-  const loading = addBubble('جواب تیار ہو رہا ہے...', 'bot');
+  const loading = addBubble('Thinking...', 'bot');
 
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`, {
+    const res = await fetch(`https://${API_HOST}/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: "You are Zahoor Kaloshvi AI, a helpful assistant created by Zahoor Kaloshvi. Answer clearly in the user's language (Urdu or English): " + text }] }]
+        contents: [{ parts: [{ text: "You are Zahoor Kaloshvi AI, a helpful assistant created by Zahoor Kaloshvi. Answer clearly in the language the user writes in: " + text }] }]
       })
     });
     const data = await res.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "جواب موصول نہیں ہوا۔";
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "No response received.";
     loading.remove();
     addBubble(reply, 'bot');
     saveHistory(text, text, reply);
   } catch (e) {
-    loading.textContent = "انٹرنیٹ یا سرور کا مسئلہ: " + e.message;
+    loading.textContent = "Connection error: " + e.message;
   }
 }
 </script>
