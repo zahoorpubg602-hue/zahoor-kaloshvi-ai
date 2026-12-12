@@ -239,6 +239,20 @@ function addBubble(text, role, imgUrl) {
   box.scrollTop = box.scrollHeight;
   return div;
 }
+
+function isImageRequest(txt) {
+  return /(image|picture|photo|tasveer|tasvir|draw|paint|generate|edit|bana|banao|banado|change|cartoon|logo|background)/i.test(txt);
+}
+async function generateAIImage(promptText, hasRefImage) {
+  let finalPrompt = promptText;
+  if (hasRefImage) {
+    finalPrompt = "Edited version of user photo: " + promptText + ", high quality, realistic";
+  }
+  const seed = Math.floor(Math.random() * 999999);
+  const imgUrl = "https://image." + "pollinations" + ".ai/prompt/" + encodeURIComponent(finalPrompt) + "?width=768&height=768&nologo=true&seed=" + seed;
+  return imgUrl;
+}
+
 async function sendMsg() {
   const inp = document.getElementById('prompt');
   const text = inp.value.trim();
@@ -251,6 +265,29 @@ async function sendMsg() {
   const parts = [{ text: "You are Zahoor Kaloshvi AI, created by Zahoor Kaloshvi. Answer helpfully in the user's language: " + uPrompt }];
   if (imgData) parts.push({ inline_data: { mime_type: imgMime, data: imgData } });
   try {
+    if (isImageRequest(uPrompt)) {
+      let promptForGen = uPrompt;
+      if (imgData) {
+        const descUrl = "https://" + API_HOST + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY;
+        const dRes = await fetch(descUrl, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: "Describe the main subject of this photo in 15 English words so we can recreate it with this edit: " + uPrompt }, { inline_data: { mime_type: imgMime, data: imgData } }] }] })
+        });
+        const dData = await dRes.json();
+        const desc = dData?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (desc) promptForGen = desc + ", " + uPrompt;
+      }
+      const genUrl = await generateAIImage(promptForGen, !!imgData);
+      loading.remove();
+      const bDiv = addBubble("Here is your generated/edited image:", "bot", genUrl);
+      const dl = document.createElement("a");
+      dl.href = genUrl; dl.download = "zahoor-ai-image.jpg"; dl.target = "_blank";
+      dl.className = "copy-btn"; dl.style.marginLeft = "8px"; dl.style.textDecoration = "none";
+      dl.textContent = "⬇ Download Image";
+      bDiv.appendChild(dl);
+      saveHistory(uPrompt, uPrompt, "Generated Image", genUrl);
+      return;
+    }
     const url = "https://" + API_HOST + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY;
     const res = await fetch(url, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
