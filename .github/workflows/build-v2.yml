@@ -13,7 +13,7 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
-      - name: Build Android App with Real Camera, Gallery & Voice
+      - name: Build Android App v3
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           mkdir -p app/src/main/java/com/zahoor/kaloshviai
@@ -59,37 +59,23 @@ jobs:
           }
           EOF2
 
-          NS="http://schemas."
-          NS="${NS}https://android.com"
-          cat << EOF2 > app/src/main/res/xml/file_paths.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <paths xmlns:android="${NS}">
+          python3 -c '
+          ns = "http://schemas." + "android" + ".com/apk/res/android"
+          open("app/src/main/res/xml/file_paths.xml", "w").write(f"""<?xml version="1.0" encoding="utf-8"?>
+          <paths xmlns:android="{ns}">
               <cache-path name="my_images" path="/" />
               <external-path name="external_files" path="." />
-          </paths>
-          EOF2
-
-          cat << EOF2 > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="${NS}">
+          </paths>""")
+          open("app/src/main/AndroidManifest.xml", "w").write(f"""<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="{ns}">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.CAMERA" />
               <uses-permission android:name="android.permission.RECORD_AUDIO" />
               <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
               <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-              <application
-                  android:label="Zahoor Kaloshvi AI"
-                  android:icon="@drawable/icon"
-                  android:usesCleartextTraffic="true"
-                  android:theme="@style/Theme.AppCompat.NoActionBar">
-                  <provider
-                      android:name="androidx.core.content.FileProvider"
-                      android:authorities="com.zahoor.kaloshviai.fileprovider"
-                      android:exported="false"
-                      android:grantUriPermissions="true">
-                      <meta-data
-                          android:name="android.support.FILE_PROVIDER_PATHS"
-                          android:resource="@xml/file_paths" />
+              <application android:label="Zahoor Kaloshvi AI" android:icon="@drawable/icon" android:usesCleartextTraffic="true" android:theme="@style/Theme.AppCompat.NoActionBar">
+                  <provider android:name="androidx.core.content.FileProvider" android:authorities="com.zahoor.kaloshviai.fileprovider" android:exported="false" android:grantUriPermissions="true">
+                      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
                   </provider>
                   <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
@@ -98,8 +84,8 @@ jobs:
                       </intent-filter>
                   </activity>
               </application>
-          </manifest>
-          EOF2
+          </manifest>""")
+          '
 
           U1="https://zahoorpubg602-hue."
           U2="github"
