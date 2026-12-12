@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ایڈمن پینل - Zahoor Kaloshvi AI</title>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: white; padding: 20px; }
+    .card { background: #1e293b; padding: 16px; border-radius: 12px; margin-bottom: 16px; border: 1px solid #334155; }
+    h2 { color: #38bdf8; margin-bottom: 15px; }
+    label { display: block; margin-top: 12px; font-size: 14px; color: #cbd5e1; }
+    input, select, button { width: 100%; padding: 12px; margin-top: 6px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 15px; box-sizing: border-box; }
+    button { background: #f59e0b; color: black; font-weight: bold; border: none; margin-top: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Zahoor Kaloshvi AI - ایڈمن پینل</h2>
+  <div class="card">
+    <p>کل چیٹ پیغامات: <strong id="stats" style="color:#10b981; font-size:20px;">0</strong></p>
+  </div>
+  <div class="card">
+    <label>ایڈمن پاس ورڈ:</label>
+    <input type="password" id="pass" placeholder="پاس ورڈ درج کریں">
+    <label>ایپ کی حالت:</label>
+    <select id="status">
+      <option value="true">آن (چالو)</option>
+      <option value="false">آف (بند)</option>
+    </select>
+    <label>روزانہ پیغامات کی حد:</label>
+    <input type="number" id="limit" value="20">
+    <label>یوزرز کے لیے اعلان:</label>
+    <input type="text" id="banner" placeholder="مثلاً: نئی اپڈیٹ آ گئی ہے!">
+    <button onclick="saveSettings()">تبدیلیاں محفوظ کریں</button>
+  </div>
+  <script>
+    async function loadStats() {
+      const res = await fetch('/admin/stats');
+      const data = await res.json();
+      document.getElementById('stats').innerText = data.totalChats;
+      document.getElementById('status').value = data.appActive.toString();
+      document.getElementById('limit').value = data.dailyLimit || 20;
+      document.getElementById('banner').value = data.announcement;
+    }
+    async function saveSettings() {
+      const password = document.getElementById('pass').value;
+      const appActive = document.getElementById('status').value === 'true';
+      const dailyLimit = document.getElementById('limit').value;
+      const announcement = document.getElementById('banner').value;
+      const res = await fetch('/admin/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password, appActive, dailyLimit, announcement })
+      });
+      const data = await res.json();
+      alert(data.success ? "تمام سیٹنگز محفوظ ہو گئیں!" : data.message);
+      loadStats();
+    }
+    loadStats();
+  </script>
+</body>
+</html>
