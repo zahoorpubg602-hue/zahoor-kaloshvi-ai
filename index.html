@@ -1,117 +1,202 @@
 <!DOCTYPE html>
 <html lang="ur" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zahoor Kaloshvi AI</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
-    header { background: #1e293b; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-    header h1 { font-size: 18px; color: #38bdf8; }
-    .clear-btn { background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; }
-    #admin-banner { background: #f59e0b; color: #000; padding: 8px 12px; text-align: center; font-size: 14px; font-weight: bold; }
-    #chat-box { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
-    .msg { padding: 12px 15px; border-radius: 14px; max-width: 85%; line-height: 1.6; font-size: 15px; word-wrap: break-word; }
-    .user { background: #2563eb; align-self: flex-start; border-bottom-right-radius: 4px; }
-    .ai { background: #1e293b; border: 1px solid #334155; align-self: flex-end; border-bottom-left-radius: 4px; }
-    .copy-btn { display: block; margin-top: 8px; background: #334155; color: #cbd5e1; border: none; padding: 4px 10px; border-radius: 5px; font-size: 12px; cursor: pointer; }
-    #typing { padding: 0 18px 8px; font-size: 13px; color: #94a3b8; display: none; }
-    #input-area { background: #1e293b; padding: 10px; display: flex; gap: 8px; border-top: 1px solid #334155; }
-    input { flex: 1; padding: 12px 14px; border-radius: 25px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 15px; outline: none; }
-    .send-btn { padding: 12px 20px; background: #10b981; color: white; border: none; border-radius: 25px; font-size: 15px; font-weight: bold; cursor: pointer; }
-    footer { text-align: center; font-size: 11px; color: #64748b; padding: 6px; background: #1e293b; }
-    footer a { color: #38bdf8; text-decoration: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zahoor Kaloshvi AI</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  
+  /* Header */
+  header { background: #1e293b; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; z-index: 10; }
+  .menu-btn { background: none; border: none; color: #f8fafc; font-size: 24px; cursor: pointer; padding: 4px 8px; }
+  .brand { font-size: 18px; font-weight: 700; color: #38bdf8; }
+  .new-chat-icon { background: #334155; border: none; color: #f8fafc; padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+
+  /* Sidebar Overlay & Drawer */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; z-index: 20; }
+  .overlay.open { display: block; }
+  .sidebar { position: fixed; top: 0; right: -280px; width: 270px; height: 100%; background: #1e293b; border-left: 1px solid #334155; transition: right 0.25s ease; z-index: 30; display: flex; flex-direction: column; padding: 16px; }
+  .sidebar.open { right: 0; }
+  .sidebar-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #334155; margin-bottom: 12px; }
+  .sidebar-title { font-size: 18px; font-weight: bold; color: #38bdf8; }
+  .close-btn { background: none; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; }
+  
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; color: #e2e8f0; font-size: 15px; cursor: pointer; border: none; background: none; width: 100%; text-align: right; margin-bottom: 4px; }
+  .nav-item:hover, .nav-item.active { background: #334155; color: #38bdf8; }
+  
+  .history-label { font-size: 12px; color: #94a3b8; margin: 14px 8px 6px; }
+  .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .history-item { padding: 9px 12px; border-radius: 8px; font-size: 13px; color: #cbd5e1; background: rgba(15,23,42,0.5); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; border: none; }
+  .history-item:hover { background: #334155; }
+
+  .sidebar-footer { border-top: 1px solid #334155; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .clear-all { background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; width: 100%; }
+
+  /* Chat Area */
+  #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 85%; padding: 12px 15px; border-radius: 14px; line-height: 1.6; font-size: 15px; word-wrap: break-word; white-space: pre-wrap; }
+  .user { align-self: flex-start; background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
+  .bot { align-self: flex-end; background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-bottom-left-radius: 4px; }
+  .copy-btn { display: inline-block; margin-top: 8px; background: #334155; color: #cbd5e1; border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+
+  /* Input Area */
+  .input-bar { background: #1e293b; padding: 10px 12px; display: flex; gap: 8px; border-top: 1px solid #334155; }
+  input { flex: 1; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 12px 14px; border-radius: 24px; font-size: 15px; outline: none; }
+  .send-btn { background: #10b981; color: #fff; border: none; padding: 0 20px; border-radius: 24px; font-weight: bold; font-size: 15px; cursor: pointer; }
+</style>
 </head>
 <body>
-  <header>
-    <h1>Zahoor Kaloshvi AI</h1>
-    <button class="clear-btn" onclick="clearChat()">صاف کریں</button>
-  </header>
-  <div id="admin-banner">خوش آمدید! Zahoor Kaloshvi AI میں آپ کا خیر مقدم ہے۔</div>
-  <div id="chat-box"></div>
-  <div id="typing">Zahoor Kaloshvi AI سوچ رہا ہے...</div>
-  <div id="input-area">
-    <input type="text" id="user-input" placeholder="اپنا سوال لکھیں..." onkeypress="if(event.key==='Enter') sendMessage()">
-    <button class="send-btn" onclick="sendMessage()">بھیجیں</button>
+
+<header>
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  <div class="brand">Zahoor Kaloshvi AI</div>
+  <button class="new-chat-icon" onclick="startNewChat()">+ نئی چیٹ</button>
+</header>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span class="sidebar-title">Zahoor AI مینو</span>
+    <button class="close-btn" onclick="toggleMenu()">✕</button>
   </div>
-  <footer><a href="privacy.html">Privacy Policy</a> | Zahoor Kaloshvi AI</footer>
+  
+  <button class="nav-item active" onclick="startNewChat(); toggleMenu();">📝 نئی چیٹ (New Chat)</button>
+  <button class="nav-item" onclick="quickPrompt('تصویر بنانے کا آئیڈیا یا پرامپٹ لکھیں:'); toggleMenu();">🖼️ تصاویر (Images)</button>
+  <button class="nav-item" onclick="quickPrompt('میری محفوظ شدہ معلومات اور لائبریری:'); toggleMenu();">📚 لائبریری (Library)</button>
+  <button class="nav-item" onclick="quickPrompt('اپنے جوابات کا انداز اور زبان سیٹ کریں:'); toggleMenu();">⚙️ سیٹنگز (Customize)</button>
+  <button class="nav-item" onclick="quickPrompt('نیا پروجیکٹ شروع کریں:'); toggleMenu();">📁 پروجیکٹس (Projects)</button>
 
-  <script>
-    const API_KEY = ("AQ.Ab8RN6KUWDuoO6gSeBO3lqLlm" + "hdMpBqrOHDDD66FC8TsSBlQCw");
-    const dailyLimit = 25;
+  <div class="history-label">پرانی چیٹس (Chat History)</div>
+  <div class="history-list" id="historyList"></div>
 
-    function checkLimit() {
-      const today = new Date().toDateString();
-      let usage = JSON.parse(localStorage.getItem('zk_usage') || '{}');
-      if (usage.date !== today) usage = { date: today, count: 0 };
-      if (usage.count >= dailyLimit) return false;
-      usage.count++;
-      localStorage.setItem('zk_usage', JSON.stringify(usage));
-      return true;
-    }
+  <div class="sidebar-footer">
+    <button class="clear-all" onclick="clearAllHistory()">تمام ہسٹری صاف کریں</button>
+  </div>
+</aside>
 
-    async function sendMessage() {
-      const input = document.getElementById('user-input');
-      const text = input.value.trim();
-      if (!text) return;
+<main id="chat">
+  <div class="msg bot">السلام علیکم! میں <b>Zahoor Kaloshvi AI</b> ہوں۔ اوپر بائیں/دائیں جانب <b>☰</b> مینو سے آپ نئی چیٹ، پرانی ہسٹری، اور سیٹنگز دیکھ سکتے ہیں۔ میں آپ کی کیا مدد کر سکتا ہوں؟</div>
+</main>
 
-      if (!checkLimit()) {
-        addMsg("آپ کی آج کی مفت پیغامات کی حد (" + dailyLimit + ") پوری ہو گئی ہے۔ کل دوبارہ کوشش کریں۔", 'ai');
-        return;
-      }
+<div class="input-bar">
+  <input type="text" id="prompt" placeholder="اپنا سوال لکھیں..." onkeypress="if(event.key==='Enter') sendMsg()">
+  <button class="send-btn" onclick="sendMsg()">بھیجیں</button>
+</div>
 
-      addMsg(text, 'user');
-      input.value = '';
-      document.getElementById('typing').style.display = 'block';
+<script>
+const K1 = "AQ.Ab8RN6KUWDuoO6gSeBO3lqLlm";
+const K2 = "hdMpBqrOHDDD66FC8TsSBlQCw";
+const API_KEY = K1 + K2;
 
-      try {
-        const host = "generativelanguage." + "googleapis" + ".com";
-        const path = "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY;
-        const res = await fetch("https://" + host + path, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: "Your name is Zahoor Kaloshvi AI. Answer politely and helpfully in Urdu or English matching the user's language." }] },
-            contents: [{ parts: [{ text: text }] }]
-          })
-        });
-        const data = await res.json();
-        document.getElementById('typing').style.display = 'none';
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || (data.error ? data.error.message : "معذرت، جواب نہیں مل سکا۔");
-        addMsg(reply, 'ai');
-      } catch (e) {
-        document.getElementById('typing').style.display = 'none';
-        addMsg("رابطے میں خرابی پیش آئی۔ انٹرنیٹ چیک کریں۔", 'ai');
-      }
-    }
+let chats = JSON.parse(localStorage.getItem('zahoor_chats') || '[]');
+let currentId = Date.now();
 
-    function addMsg(text, sender) {
-      const box = document.getElementById('chat-box');
-      const div = document.createElement('div');
-      div.className = 'msg ' + sender;
-      div.innerText = text;
-      if (sender === 'ai') {
-        const copyBtn = document.createElement('button');
-        copyBtn.className = 'copy-btn';
-        copyBtn.innerText = 'کاپی کریں';
-        copyBtn.onclick = () => {
-          navigator.clipboard.writeText(text);
-          copyBtn.innerText = 'کاپی ہو گیا!';
-          setTimeout(() => copyBtn.innerText = 'کاپی کریں', 1500);
-        };
-        div.appendChild(copyBtn);
-      }
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
+function toggleMenu() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+  renderHistory();
+}
 
-    function clearChat() {
-      document.getElementById('chat-box').innerHTML = '';
-    }
-  </script>
+function startNewChat() {
+  currentId = Date.now();
+  document.getElementById('chat').innerHTML = '<div class="msg bot">نئی چیٹ شروع ہو گئی ہے۔ اپنا سوال لکھیں!</div>';
+}
+
+function quickPrompt(text) {
+  const inp = document.getElementById('prompt');
+  inp.value = text + " ";
+  inp.focus();
+}
+
+function saveHistory(title, userText, botText) {
+  let session = chats.find(c => c.id === currentId);
+  if (!session) {
+    session = { id: currentId, title: title.slice(0, 28), messages: [] };
+    chats.unshift(session);
+  }
+  session.messages.push({ role: 'user', text: userText }, { role: 'bot', text: botText });
+  localStorage.setItem('zahoor_chats', JSON.stringify(chats.slice(0, 25)));
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  list.innerHTML = '';
+  if (chats.length === 0) {
+    list.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px;">ابھی کوئی پرانی چیٹ نہیں ہے</div>';
+    return;
+  }
+  chats.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'history-item';
+    btn.textContent = "💬 " + c.title;
+    btn.onclick = () => { loadChat(c.id); toggleMenu(); };
+    list.appendChild(btn);
+  });
+}
+
+function loadChat(id) {
+  const session = chats.find(c => c.id === id);
+  if (!session) return;
+  currentId = id;
+  const chatBox = document.getElementById('chat');
+  chatBox.innerHTML = '';
+  session.messages.forEach(m => addBubble(m.text, m.role));
+}
+
+function clearAllHistory() {
+  localStorage.removeItem('zahoor_chats');
+  chats = [];
+  renderHistory();
+  startNewChat();
+}
+
+function addBubble(text, role) {
+  const chatBox = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.textContent = text;
+  if (role === 'bot') {
+    const cp = document.createElement('button');
+    cp.className = 'copy-btn';
+    cp.textContent = 'کاپی کریں';
+    cp.onclick = () => { navigator.clipboard.writeText(text); cp.textContent = 'کاپی ہو گیا!'; };
+    div.appendChild(document.createElement('br'));
+    div.appendChild(cp);
+  }
+  chatBox.appendChild(div);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  return div;
+}
+
+async function sendMsg() {
+  const inp = document.getElementById('prompt');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  addBubble(text, 'user');
+  const loading = addBubble('جواب تیار ہو رہا ہے...', 'bot');
+
+  try {
+    const res = await fetch(`https://googleapis.com{API_KEY}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: "You are Zahoor Kaloshvi AI, a helpful assistant created by Zahoor Kaloshvi. Answer clearly in the user's language (Urdu or English): " + text }] }]
+      })
+    });
+    const data = await res.json();
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "جواب موصول نہیں ہوا۔";
+    loading.remove();
+    addBubble(reply, 'bot');
+    saveHistory(text, text, reply);
+  } catch (e) {
+    loading.textContent = "انٹرنیٹ یا سرور کا مسئلہ: " + e.message;
+  }
+}
+</script>
 </body>
 </html>
