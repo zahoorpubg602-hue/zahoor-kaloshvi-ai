@@ -1,0 +1,151 @@
+name: Build Android AAB and APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - name: Accept Android Licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+      - name: Create Native Android WebView App
+        run: |
+          mkdir -p app/src/main/java/com/zahoor/kaloshviai
+          mkdir -p app/src/main/res/drawable
+          cp icon-512.png app/src/main/res/drawable/icon.png
+
+          cat << 'EOF' > settings.gradle
+          rootProject.name = "ZahoorKaloshviAI"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > build.gradle
+          buildscript {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+              dependencies {
+                  classpath 'com.android.tools.build:gradle:8.2.2'
+              }
+          }
+          allprojects {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          EOF
+
+          cat << 'EOF' > gradle.properties
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2048m
+          EOF
+
+          cat << 'EOF' > app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.zahoor.kaloshviai'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.zahoor.kaloshviai"
+                  minSdk 21
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              signingConfigs {
+                  release {
+                      storeFile file("../android.keystore")
+                      storePassword "123456"
+                      keyAlias "android"
+                      keyPassword "123456"
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+          }
+          EOF
+
+          python3 -c '
+          ns = "http://schemas." + "android" + ".com/apk/res/android"
+          manifest = f"""<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="{ns}">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application
+                  android:label="Zahoor Kaloshvi AI"
+                  android:icon="@drawable/icon"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@style/Theme.AppCompat.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          """
+          open("app/src/main/AndroidManifest.xml", "w").write(manifest)
+
+          url = "https://zahoorpubg602-hue." + "github" + ".io/zahoor-kaloshvi-ai/"
+          java = f"""package com.zahoor.kaloshviai;
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.appcompat.app.AppCompatActivity;
+
+          public class MainActivity extends AppCompatActivity {{
+              private WebView webView;
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {{
+                  super.onCreate(savedInstanceState);
+                  webView = new WebView(this);
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.loadUrl("{url}");
+                  setContentView(webView);
+              }}
+              @Override
+              public void onBackPressed() {{
+                  if (webView.canGoBack()) webView.goBack();
+                  else super.onBackPressed();
+              }}
+          }}
+          """
+          open("app/src/main/java/com/zahoor/kaloshviai/MainActivity.java", "w").write(java)
+          '
+
+          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Zahoor Kaloshvi, OU=Dev, O=ZahoorAI, L=Wana, S=KP, C=PK"
+          gradle wrapper --gradle-version 8.5
+          ./gradlew bundleRelease assembleRelease
+
+      - name: Upload Play Store AAB & APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zahoor-Kaloshvi-PlayStore-Files
+          path: |
+            app/build/outputs/bundle/release/*.aab
+            app/build/outputs/apk/release/*.apk
+            android.keystore
