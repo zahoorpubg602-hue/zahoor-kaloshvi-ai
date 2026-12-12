@@ -65,8 +65,8 @@
     <button class="close-btn" onclick="toggleMenu()">✕</button>
   </div>
   <button class="nav-item active" onclick="showChat(); startNewChat(); toggleMenu();">📝 New Chat</button>
-  <button class="nav-item" onclick="showChat(); document.getElementById('galleryInput').click(); toggleMenu();">🖼️ Upload Image</button>
-  <button class="nav-item" onclick="showChat(); document.getElementById('cameraInput').click(); toggleMenu();">📷 Open Camera</button>
+  <button class="nav-item" onclick="showChat(); (window.AndroidBridge ? AndroidBridge.openGallery() : document.getElementById('galleryInput').click()); toggleMenu();">🖼️ Upload Image</button>
+  <button class="nav-item" onclick="showChat(); (window.AndroidBridge ? AndroidBridge.openCamera() : document.getElementById('cameraInput').click()); toggleMenu();">📷 Open Camera</button>
   <button class="nav-item" onclick="showLibrary(); toggleMenu();">📚 Library</button>
   <div class="history-label">Recent Chats</div>
   <div class="history-list" id="historyList"></div>
@@ -87,8 +87,8 @@
   <main id="chat">
     <div class="welcome-box" id="welcomeBox">
       <h2>What can I help with?</h2>
-      <button class="quick-chip" onclick="document.getElementById('galleryInput').click()">🖼️ Upload photo from Gallery</button>
-      <button class="quick-chip" onclick="document.getElementById('cameraInput').click()">📷 Take a photo with Camera</button>
+      <button class="quick-chip" onclick="(window.AndroidBridge ? AndroidBridge.openGallery() : document.getElementById('galleryInput').click())">🖼️ Upload photo from Gallery</button>
+      <button class="quick-chip" onclick="(window.AndroidBridge ? AndroidBridge.openCamera() : document.getElementById('cameraInput').click())">📷 Take a photo with Camera</button>
       <button class="quick-chip" onclick="startVoice()">🎤 Speak with Voice (Urdu / English)</button>
       <button class="quick-chip" onclick="quickAsk('Write or edit: ')">✍️ Write or edit text</button>
     </div>
@@ -99,8 +99,8 @@
     <button class="remove-img" onclick="clearSelectedImage()">✕</button>
   </div>
   <div class="input-bar">
-    <button class="tool-btn" onclick="document.getElementById('galleryInput').click()">+</button>
-    <button class="tool-btn" onclick="document.getElementById('cameraInput').click()">📷</button>
+    <button class="tool-btn" onclick="(window.AndroidBridge ? AndroidBridge.openGallery() : document.getElementById('galleryInput').click())">+</button>
+    <button class="tool-btn" onclick="(window.AndroidBridge ? AndroidBridge.openCamera() : document.getElementById('cameraInput').click())">📷</button>
     <input type="text" id="prompt" placeholder="Ask Zahoor AI..." onkeypress="if(event.key==='Enter') sendMsg()">
     <button class="tool-btn" id="micBtn" onclick="startVoice()">🎤</button>
     <button class="send-btn" onclick="sendMsg()">➤</button>
@@ -171,16 +171,21 @@ function clearSelectedImage() {
   document.getElementById('previewBar').style.display = 'none';
 }
 function startVoice() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert("Please use keyboard voice mic on this browser."); return; }
-  const rec = new SR();
-  rec.lang = 'ur-PK';
-  const mic = document.getElementById('micBtn');
-  mic.classList.add('recording');
-  rec.onresult = (e) => { document.getElementById('prompt').value += ' ' + e.results[0][0].transcript; mic.classList.remove('recording'); };
-  rec.onerror = rec.onend = () => mic.classList.remove('recording');
-  rec.start();
+  if (window.AndroidBridge) { AndroidBridge.startVoice(); return; }
+  alert("Use keyboard mic");
 }
+window.onAndroidImage = function(b64) {
+  selectedDataUrl = "data:image/jpeg;base64," + b64;
+  selectedMime = "image/jpeg";
+  selectedBase64 = b64;
+  document.getElementById("previewImg").src = selectedDataUrl;
+  document.getElementById("previewBar").style.display = "flex";
+};
+window.onAndroidVoice = function(txt) {
+  const inp = document.getElementById("prompt");
+  inp.value = (inp.value ? inp.value + " " : "") + txt;
+  inp.focus();
+};
 function saveHistory(title, userText, botText, imgUrl) {
   let s = chats.find(c => c.id === currentId);
   if (!s) { s = { id: currentId, title: title.slice(0, 28), messages: [] }; chats.unshift(s); }

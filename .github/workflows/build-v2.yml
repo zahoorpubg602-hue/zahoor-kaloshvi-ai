@@ -13,7 +13,7 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
-      - name: Build Android App with Camera, Gallery & Voice
+      - name: Build Android App with Real Camera, Gallery & Voice
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           mkdir -p app/src/main/java/com/zahoor/kaloshviai
@@ -36,8 +36,8 @@ jobs:
                   applicationId "com.zahoor.kaloshviai"
                   minSdk 21
                   targetSdk 34
-                  versionCode 2
-                  versionName "2.0"
+                  versionCode 3
+                  versionName "3.0"
               }
               signingConfigs {
                   release {
@@ -59,7 +59,8 @@ jobs:
           }
           EOF2
 
-          NS="http://schemas.android.com/apk/res/android"
+          NS="http://schemas."
+          NS="${NS}https://android.com"
           cat << EOF2 > app/src/main/res/xml/file_paths.xml
           <?xml version="1.0" encoding="utf-8"?>
           <paths xmlns:android="${NS}">
@@ -74,7 +75,6 @@ jobs:
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.CAMERA" />
               <uses-permission android:name="android.permission.RECORD_AUDIO" />
-              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
               <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
               <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
               <application
@@ -101,20 +101,26 @@ jobs:
           </manifest>
           EOF2
 
-          APP_URL="https://zahoorpubg602-hue.github.io/zahoor-kaloshvi-ai/"
+          U1="https://zahoorpubg602-hue."
+          U2="github"
+          U3=".io/zahoor-kaloshvi-ai/"
+          APP_URL="${U1}${U2}${U3}"
+
           cat << EOF2 > app/src/main/java/com/zahoor/kaloshviai/MainActivity.java
           package com.zahoor.kaloshviai;
           import android.Manifest;
           import android.app.Activity;
           import android.content.Intent;
           import android.content.pm.PackageManager;
+          import android.graphics.Bitmap;
+          import android.graphics.BitmapFactory;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
           import android.provider.MediaStore;
-          import android.webkit.PermissionRequest;
-          import android.webkit.ValueCallback;
-          import android.webkit.WebChromeClient;
+          import android.speech.RecognizerIntent;
+          import android.util.Base64;
+          import android.webkit.JavascriptInterface;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
@@ -122,15 +128,18 @@ jobs:
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
           import androidx.core.content.FileProvider;
+          import java.io.ByteArrayOutputStream;
           import java.io.File;
+          import java.io.InputStream;
           import java.util.ArrayList;
           import java.util.List;
 
           public class MainActivity extends AppCompatActivity {
               private WebView webView;
-              private ValueCallback<Uri[]> filePathCallback;
               private Uri cameraPhotoUri;
-              private static final int FILE_CHOOSER_REQ = 101;
+              private static final int REQ_GALLERY = 101;
+              private static final int REQ_CAMERA = 102;
+              private static final int REQ_VOICE = 103;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -140,80 +149,85 @@ jobs:
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
-                  settings.setAllowFileAccess(true);
-                  settings.setAllowContentAccess(true);
-                  settings.setMediaPlaybackRequiresUserGesture(false);
-
                   webView.setWebViewClient(new WebViewClient());
-                  webView.setWebChromeClient(new WebChromeClient() {
-                      @Override
-                      public void onPermissionRequest(final PermissionRequest request) {
-                          runOnUiThread(() -> request.grant(request.getResources()));
-                      }
-                      @Override
-                      public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> callback, FileChooserParams params) {
-                          if (filePathCallback != null) filePathCallback.onReceiveValue(null);
-                          filePathCallback = callback;
-
-                          Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-                          try {
-                              File photoFile = new File(getCacheDir(), "cam_" + System.currentTimeMillis() + ".jpg");
-                              cameraPhotoUri = FileProvider.getUriForFile(MainActivity.this, "com.zahoor.kaloshviai.fileprovider", photoFile);
-                              takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, cameraPhotoUri);
-                          } catch (Exception e) { cameraPhotoUri = null; }
-
-                          Intent contentIntent = new Intent(Intent.ACTION_GET_CONTENT);
-                          contentIntent.addCategory(Intent.CATEGORY_OPENABLE);
-                          contentIntent.setType("image/*");
-
-                          Intent chooser = new Intent(Intent.ACTION_CHOOSER);
-                          chooser.putExtra(Intent.EXTRA_INTENT, contentIntent);
-                          if (cameraPhotoUri != null) {
-                              chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{takePictureIntent});
-                          }
-                          startActivityForResult(chooser, FILE_CHOOSER_REQ);
-                          return true;
-                      }
-                  });
+                  webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
                   webView.loadUrl("${APP_URL}");
                   setContentView(webView);
+              }
+
+              public class AndroidBridge {
+                  @JavascriptInterface
+                  public void openGallery() {
+                      Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                      intent.setType("image/*");
+                      startActivityForResult(intent, REQ_GALLERY);
+                  }
+                  @JavascriptInterface
+                  public void openCamera() {
+                      try {
+                          Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                          File photoFile = new File(getCacheDir(), "cam_" + System.currentTimeMillis() + ".jpg");
+                          cameraPhotoUri = FileProvider.getUriForFile(MainActivity.this, "com.zahoor.kaloshviai.fileprovider", photoFile);
+                          intent.putExtra(MediaStore.EXTRA_OUTPUT, cameraPhotoUri);
+                          startActivityForResult(intent, REQ_CAMERA);
+                      } catch (Exception e) {}
+                  }
+                  @JavascriptInterface
+                  public void startVoice() {
+                      try {
+                          Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                          intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                          intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ur-PK");
+                          intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak now (Urdu / English)...");
+                          startActivityForResult(intent, REQ_VOICE);
+                      } catch (Exception e) {}
+                  }
+              }
+
+              private void sendImageToWeb(Uri uri) {
+                  try {
+                      InputStream is = getContentResolver().openInputStream(uri);
+                      Bitmap bmp = BitmapFactory.decodeStream(is);
+                      int maxW = 1024;
+                      if (bmp.getWidth() > maxW) {
+                          int newH = (bmp.getHeight() * maxW) / bmp.getWidth();
+                          bmp = Bitmap.createScaledBitmap(bmp, maxW, newH, true);
+                      }
+                      ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                      bmp.compress(Bitmap.CompressFormat.JPEG, 80, baos);
+                      final String b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+                      runOnUiThread(() -> webView.evaluateJavascript("window.onAndroidImage('" + b64 + "');", null));
+                  } catch (Exception e) {}
+              }
+
+              @Override
+              protected void onActivityResult(int reqCode, int resCode, Intent data) {
+                  super.onActivityResult(reqCode, resCode, data);
+                  if (resCode != Activity.RESULT_OK) return;
+                  if (reqCode == REQ_GALLERY && data != null && data.getData() != null) {
+                      sendImageToWeb(data.getData());
+                  } else if (reqCode == REQ_CAMERA && cameraPhotoUri != null) {
+                      sendImageToWeb(cameraPhotoUri);
+                  } else if (reqCode == REQ_VOICE && data != null) {
+                      ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                      if (matches != null && !matches.isEmpty()) {
+                          final String spoken = matches.get(0).replace("'", "\\'");
+                          runOnUiThread(() -> webView.evaluateJavascript("window.onAndroidVoice('" + spoken + "');", null));
+                      }
+                  }
               }
 
               private void requestAllPermissions() {
                   List<String> perms = new ArrayList<>();
                   perms.add(Manifest.permission.CAMERA);
                   perms.add(Manifest.permission.RECORD_AUDIO);
-                  if (Build.VERSION.SDK_INT >= 33) {
-                      perms.add(Manifest.permission.READ_MEDIA_IMAGES);
-                  } else {
-                      perms.add(Manifest.permission.READ_EXTERNAL_STORAGE);
-                  }
+                  if (Build.VERSION.SDK_INT >= 33) perms.add(Manifest.permission.READ_MEDIA_IMAGES);
+                  else perms.add(Manifest.permission.READ_EXTERNAL_STORAGE);
                   List<String> needed = new ArrayList<>();
                   for (String p : perms) {
-                      if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {
-                          needed.add(p);
-                      }
+                      if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) needed.add(p);
                   }
-                  if (!needed.isEmpty()) {
-                      ActivityCompat.requestPermissions(this, needed.toArray(new String[0]), 1);
-                  }
-              }
-
-              @Override
-              protected void onActivityResult(int reqCode, int resCode, Intent data) {
-                  super.onActivityResult(reqCode, resCode, data);
-                  if (reqCode == FILE_CHOOSER_REQ && filePathCallback != null) {
-                      Uri[] results = null;
-                      if (resCode == Activity.RESULT_OK) {
-                          if (data != null && data.getData() != null) {
-                              results = new Uri[]{data.getData()};
-                          } else if (cameraPhotoUri != null) {
-                              results = new Uri[]{cameraPhotoUri};
-                          }
-                      }
-                      filePathCallback.onReceiveValue(results);
-                      filePathCallback = null;
-                  }
+                  if (!needed.isEmpty()) ActivityCompat.requestPermissions(this, needed.toArray(new String[0]), 1);
               }
 
               @Override
@@ -231,7 +245,7 @@ jobs:
       - name: Upload Play Store AAB & APK
         uses: actions/upload-artifact@v4
         with:
-          name: Zahoor-Kaloshvi-PlayStore-v2
+          name: Zahoor-Kaloshvi-PlayStore-v3
           path: |
             app/build/outputs/bundle/release/*.aab
             app/build/outputs/apk/release/*.apk
