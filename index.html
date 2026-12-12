@@ -8,195 +8,255 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
   body { background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-  
-  /* Header */
-  header { background: #1e293b; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; z-index: 10; }
+  header { background: #1e293b; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; z-index: 10; }
   .menu-btn { background: none; border: none; color: #f8fafc; font-size: 24px; cursor: pointer; padding: 4px 8px; }
   .brand { font-size: 18px; font-weight: 700; color: #38bdf8; }
-  .new-chat-icon { background: #334155; border: none; color: #f8fafc; padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600; }
-
-  /* Sidebar Overlay & Drawer (Left side like ChatGPT) */
-  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; z-index: 20; }
+  .new-chat-icon { background: #334155; border: none; color: #f8fafc; padding: 7px 12px; border-radius: 10px; font-size: 13px; cursor: pointer; font-weight: 600; }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; z-index: 20; }
   .overlay.open { display: block; }
   .sidebar { position: fixed; top: 0; left: -280px; width: 270px; height: 100%; background: #1e293b; border-right: 1px solid #334155; transition: left 0.25s ease; z-index: 30; display: flex; flex-direction: column; padding: 16px; }
   .sidebar.open { left: 0; }
   .sidebar-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #334155; margin-bottom: 12px; }
   .sidebar-title { font-size: 18px; font-weight: bold; color: #38bdf8; }
   .close-btn { background: none; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; }
-  
   .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; color: #e2e8f0; font-size: 15px; cursor: pointer; border: none; background: none; width: 100%; text-align: left; margin-bottom: 4px; }
   .nav-item:hover, .nav-item.active { background: #334155; color: #38bdf8; }
-  
-  .history-label { font-size: 12px; color: #94a3b8; margin: 14px 8px 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .history-label { font-size: 12px; color: #94a3b8; margin: 14px 8px 6px; font-weight: 600; text-transform: uppercase; }
   .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
   .history-item { padding: 9px 12px; border-radius: 8px; font-size: 13px; color: #cbd5e1; background: rgba(15,23,42,0.5); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; border: none; }
-  .history-item:hover { background: #334155; }
-
   .sidebar-footer { border-top: 1px solid #334155; padding-top: 12px; }
   .clear-all { background: #ef4444; color: white; border: none; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; }
-
-  /* Chat Area */
+  #chatView { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  #libraryView { flex: 1; display: none; flex-direction: column; padding: 16px; overflow-y: auto; }
+  .lib-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+  .lib-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden; padding: 8px; text-align: center; }
+  .lib-card img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; }
+  .lib-card p { font-size: 12px; color: #94a3b8; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-  .msg { max-width: 85%; padding: 12px 15px; border-radius: 14px; line-height: 1.6; font-size: 15px; word-wrap: break-word; white-space: pre-wrap; }
+  .welcome-box { margin: auto; text-align: center; max-width: 320px; }
+  .welcome-box h2 { color: #38bdf8; margin-bottom: 16px; font-size: 22px; }
+  .quick-chip { display: flex; align-items: center; gap: 10px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; padding: 12px 16px; border-radius: 14px; margin-bottom: 10px; width: 100%; font-size: 14px; cursor: pointer; text-align: left; }
+  .msg { max-width: 85%; padding: 12px 15px; border-radius: 16px; line-height: 1.55; font-size: 15px; word-wrap: break-word; white-space: pre-wrap; }
   .user { align-self: flex-end; background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
   .bot { align-self: flex-start; background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-bottom-left-radius: 4px; }
+  .msg img { max-width: 100%; border-radius: 10px; margin-bottom: 8px; display: block; }
   .copy-btn { display: inline-block; margin-top: 8px; background: #334155; color: #cbd5e1; border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
-
-  /* Input Area */
-  .input-bar { background: #1e293b; padding: 10px 12px; display: flex; gap: 8px; border-top: 1px solid #334155; }
-  input { flex: 1; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 12px 14px; border-radius: 24px; font-size: 15px; outline: none; }
-  .send-btn { background: #10b981; color: #fff; border: none; padding: 0 20px; border-radius: 24px; font-weight: bold; font-size: 15px; cursor: pointer; }
+  #previewBar { display: none; background: #1e293b; padding: 8px 14px; border-top: 1px solid #334155; align-items: center; gap: 10px; }
+  #previewImg { height: 54px; width: 54px; object-fit: cover; border-radius: 8px; border: 1px solid #38bdf8; }
+  .remove-img { background: #ef4444; color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-size: 12px; }
+  .input-bar { background: #1e293b; padding: 10px 10px; display: flex; align-items: center; gap: 6px; border-top: 1px solid #334155; }
+  .tool-btn { background: #334155; color: #f8fafc; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .tool-btn.recording { background: #ef4444; animation: pulse 1s infinite; }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  input[type="text"] { flex: 1; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px 14px; border-radius: 22px; font-size: 15px; outline: none; min-width: 0; }
+  .send-btn { background: #10b981; color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; font-weight: bold; font-size: 16px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 </style>
 </head>
 <body>
-
 <header>
   <button class="menu-btn" onclick="toggleMenu()">☰</button>
   <div class="brand">Zahoor Kaloshvi AI</div>
-  <button class="new-chat-icon" onclick="startNewChat()">+ New Chat</button>
+  <button class="new-chat-icon" onclick="startNewChat()">+ New</button>
 </header>
-
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
-
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <span class="sidebar-title">Zahoor AI</span>
     <button class="close-btn" onclick="toggleMenu()">✕</button>
   </div>
-  
-  <button class="nav-item active" onclick="startNewChat(); toggleMenu();">📝 New Chat</button>
-  <button class="nav-item" onclick="quickPrompt('Generate an image idea or prompt for:'); toggleMenu();">🖼️ Images</button>
-  <button class="nav-item" onclick="quickPrompt('Show my saved notes and library:'); toggleMenu();">📚 Library</button>
-  <button class="nav-item" onclick="quickPrompt('Customize response style and tone:'); toggleMenu();">⚙️ Customize</button>
-  <button class="nav-item" onclick="quickPrompt('Start a new project about:'); toggleMenu();">📁 Projects</button>
-
+  <button class="nav-item active" onclick="showChat(); startNewChat(); toggleMenu();">📝 New Chat</button>
+  <button class="nav-item" onclick="showChat(); document.getElementById('galleryInput').click(); toggleMenu();">🖼️ Upload Image</button>
+  <button class="nav-item" onclick="showChat(); document.getElementById('cameraInput').click(); toggleMenu();">📷 Open Camera</button>
+  <button class="nav-item" onclick="showLibrary(); toggleMenu();">📚 Library</button>
   <div class="history-label">Recent Chats</div>
   <div class="history-list" id="historyList"></div>
-
   <div class="sidebar-footer">
     <button class="clear-all" onclick="clearAllHistory()">Clear All History</button>
   </div>
 </aside>
-
-<main id="chat">
-  <div class="msg bot">Hello! I am <b>Zahoor Kaloshvi AI</b>. Tap the <b>☰</b> menu on the top left to start a new chat, view your chat history, or customize settings. How can I help you today?</div>
-</main>
-
-<div class="input-bar">
-  <input type="text" id="prompt" placeholder="Ask anything..." onkeypress="if(event.key==='Enter') sendMsg()">
-  <button class="send-btn" onclick="sendMsg()">Send</button>
-</div>
-
+<input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleImageSelect(event)">
+<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageSelect(event)">
+<section id="libraryView">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2 style="color:#38bdf8;">📚 Media Library</h2>
+    <button class="new-chat-icon" onclick="showChat()">← Back</button>
+  </div>
+  <div class="lib-grid" id="libGrid"></div>
+</section>
+<section id="chatView">
+  <main id="chat">
+    <div class="welcome-box" id="welcomeBox">
+      <h2>What can I help with?</h2>
+      <button class="quick-chip" onclick="document.getElementById('galleryInput').click()">🖼️ Upload photo from Gallery</button>
+      <button class="quick-chip" onclick="document.getElementById('cameraInput').click()">📷 Take a photo with Camera</button>
+      <button class="quick-chip" onclick="startVoice()">🎤 Speak with Voice (Urdu / English)</button>
+      <button class="quick-chip" onclick="quickAsk('Write or edit: ')">✍️ Write or edit text</button>
+    </div>
+  </main>
+  <div id="previewBar">
+    <img id="previewImg" src="" alt="Preview">
+    <span style="font-size:13px; color:#cbd5e1; flex:1;">Image attached. Ask anything about it!</span>
+    <button class="remove-img" onclick="clearSelectedImage()">✕</button>
+  </div>
+  <div class="input-bar">
+    <button class="tool-btn" onclick="document.getElementById('galleryInput').click()">+</button>
+    <button class="tool-btn" onclick="document.getElementById('cameraInput').click()">📷</button>
+    <input type="text" id="prompt" placeholder="Ask Zahoor AI..." onkeypress="if(event.key==='Enter') sendMsg()">
+    <button class="tool-btn" id="micBtn" onclick="startVoice()">🎤</button>
+    <button class="send-btn" onclick="sendMsg()">➤</button>
+  </div>
+</section>
 <script>
 const K1 = "AQ.Ab8RN6KUWDuoO6gSeBO3lqLlm";
 const K2 = "hdMpBqrOHDDD66FC8TsSBlQCw";
 const API_KEY = K1 + K2;
 const API_HOST = "generativelanguage." + "googleapis" + ".com";
-
 let chats = JSON.parse(localStorage.getItem('zahoor_chats') || '[]');
+let library = JSON.parse(localStorage.getItem('zahoor_library') || '[]');
 let currentId = Date.now();
+let selectedBase64 = null, selectedMime = null, selectedDataUrl = null;
 
 function toggleMenu() {
   document.getElementById('sidebar').classList.toggle('open');
   document.getElementById('overlay').classList.toggle('open');
   renderHistory();
 }
-
+function showChat() {
+  document.getElementById('libraryView').style.display = 'none';
+  document.getElementById('chatView').style.display = 'flex';
+}
+function showLibrary() {
+  document.getElementById('chatView').style.display = 'none';
+  document.getElementById('libraryView').style.display = 'flex';
+  const grid = document.getElementById('libGrid');
+  grid.innerHTML = library.length ? '' : '<p style="color:#94a3b8;grid-column:span 2;">No images uploaded yet.</p>';
+  library.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'lib-card';
+    const im = document.createElement('img');
+    im.src = item.dataUrl;
+    const p = document.createElement('p');
+    p.textContent = item.caption;
+    card.appendChild(im);
+    card.appendChild(p);
+    grid.appendChild(card);
+  });
+}
 function startNewChat() {
   currentId = Date.now();
-  document.getElementById('chat').innerHTML = '<div class="msg bot">New chat started. Ask me anything!</div>';
+  clearSelectedImage();
+  document.getElementById('chat').innerHTML = '<div class="welcome-box" id="welcomeBox"><h2>What can I help with?</h2><button class="quick-chip" onclick="document.getElementById(\'galleryInput\').click()">🖼️ Upload photo from Gallery</button><button class="quick-chip" onclick="document.getElementById(\'cameraInput\').click()">📷 Take a photo with Camera</button><button class="quick-chip" onclick="startVoice()">🎤 Speak with Voice (Urdu / English)</button><button class="quick-chip" onclick="quickAsk(\'Write or edit: \')">✍️ Write or edit text</button></div>';
 }
-
-function quickPrompt(text) {
+function quickAsk(txt) {
   const inp = document.getElementById('prompt');
-  inp.value = text + " ";
+  inp.value = txt;
   inp.focus();
 }
-
-function saveHistory(title, userText, botText) {
-  let session = chats.find(c => c.id === currentId);
-  if (!session) {
-    session = { id: currentId, title: title.slice(0, 28), messages: [] };
-    chats.unshift(session);
-  }
-  session.messages.push({ role: 'user', text: userText }, { role: 'bot', text: botText });
-  localStorage.setItem('zahoor_chats', JSON.stringify(chats.slice(0, 25)));
+function handleImageSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    selectedDataUrl = ev.target.result;
+    selectedMime = file.type || 'image/jpeg';
+    selectedBase64 = selectedDataUrl.split(',')[1];
+    document.getElementById('previewImg').src = selectedDataUrl;
+    document.getElementById('previewBar').style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
 }
-
+function clearSelectedImage() {
+  selectedBase64 = selectedMime = selectedDataUrl = null;
+  document.getElementById('previewBar').style.display = 'none';
+}
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert("Please use keyboard voice mic on this browser."); return; }
+  const rec = new SR();
+  rec.lang = 'ur-PK';
+  const mic = document.getElementById('micBtn');
+  mic.classList.add('recording');
+  rec.onresult = (e) => { document.getElementById('prompt').value += ' ' + e.results[0][0].transcript; mic.classList.remove('recording'); };
+  rec.onerror = rec.onend = () => mic.classList.remove('recording');
+  rec.start();
+}
+function saveHistory(title, userText, botText, imgUrl) {
+  let s = chats.find(c => c.id === currentId);
+  if (!s) { s = { id: currentId, title: title.slice(0, 28), messages: [] }; chats.unshift(s); }
+  s.messages.push({ role: 'user', text: userText, img: imgUrl }, { role: 'bot', text: botText });
+  localStorage.setItem('zahoor_chats', JSON.stringify(chats.slice(0, 20)));
+  if (imgUrl) {
+    library.unshift({ dataUrl: imgUrl, caption: title.slice(0, 24) });
+    localStorage.setItem('zahoor_library', JSON.stringify(library.slice(0, 12)));
+  }
+}
 function renderHistory() {
   const list = document.getElementById('historyList');
-  list.innerHTML = '';
-  if (chats.length === 0) {
-    list.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px;">No recent chats yet</div>';
-    return;
-  }
+  list.innerHTML = chats.length ? '' : '<div style="font-size:12px;color:#64748b;padding:8px;">No recent chats yet</div>';
   chats.forEach(c => {
     const btn = document.createElement('button');
     btn.className = 'history-item';
     btn.textContent = "💬 " + c.title;
-    btn.onclick = () => { loadChat(c.id); toggleMenu(); };
+    btn.onclick = () => { showChat(); loadChat(c.id); toggleMenu(); };
     list.appendChild(btn);
   });
 }
-
 function loadChat(id) {
-  const session = chats.find(c => c.id === id);
-  if (!session) return;
+  const s = chats.find(c => c.id === id);
+  if (!s) return;
   currentId = id;
-  const chatBox = document.getElementById('chat');
-  chatBox.innerHTML = '';
-  session.messages.forEach(m => addBubble(m.text, m.role));
+  const box = document.getElementById('chat');
+  box.innerHTML = '';
+  s.messages.forEach(m => addBubble(m.text, m.role, m.img));
 }
-
 function clearAllHistory() {
   localStorage.removeItem('zahoor_chats');
-  chats = [];
-  renderHistory();
-  startNewChat();
+  localStorage.removeItem('zahoor_library');
+  chats = []; library = [];
+  renderHistory(); startNewChat();
 }
-
-function addBubble(text, role) {
-  const chatBox = document.getElementById('chat');
+function addBubble(text, role, imgUrl) {
+  const wb = document.getElementById('welcomeBox');
+  if (wb) wb.remove();
+  const box = document.getElementById('chat');
   const div = document.createElement('div');
   div.className = 'msg ' + role;
-  div.textContent = text;
+  if (imgUrl) { const im = document.createElement('img'); im.src = imgUrl; div.appendChild(im); }
+  if (text) { const sp = document.createElement('span'); sp.textContent = text; div.appendChild(sp); }
   if (role === 'bot') {
     const cp = document.createElement('button');
-    cp.className = 'copy-btn';
-    cp.textContent = 'Copy';
+    cp.className = 'copy-btn'; cp.textContent = 'Copy';
     cp.onclick = () => { navigator.clipboard.writeText(text); cp.textContent = 'Copied!'; };
-    div.appendChild(document.createElement('br'));
-    div.appendChild(cp);
+    div.appendChild(document.createElement('br')); div.appendChild(cp);
   }
-  chatBox.appendChild(div);
-  chatBox.scrollTop = chatBox.scrollHeight;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
   return div;
 }
-
 async function sendMsg() {
   const inp = document.getElementById('prompt');
   const text = inp.value.trim();
-  if (!text) return;
-  inp.value = '';
-  addBubble(text, 'user');
+  if (!text && !selectedBase64) return;
+  const uPrompt = text || "Describe this image in detail.";
+  const imgData = selectedBase64, imgMime = selectedMime, imgPrev = selectedDataUrl;
+  inp.value = ''; clearSelectedImage();
+  addBubble(uPrompt, 'user', imgPrev);
   const loading = addBubble('Thinking...', 'bot');
-
+  const parts = [{ text: "You are Zahoor Kaloshvi AI, created by Zahoor Kaloshvi. Answer helpfully in the user's language: " + uPrompt }];
+  if (imgData) parts.push({ inline_data: { mime_type: imgMime, data: imgData } });
   try {
-    const res = await fetch(`https://${API_HOST}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${API_KEY}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: "You are Zahoor Kaloshvi AI, a helpful assistant created by Zahoor Kaloshvi. Answer clearly in the language the user writes in: " + text }] }]
-      })
+    const url = "https://" + API_HOST + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY;
+    const res = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: parts }] })
     });
     const data = await res.json();
     const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "No response received.";
     loading.remove();
     addBubble(reply, 'bot');
-    saveHistory(text, text, reply);
-  } catch (e) {
-    loading.textContent = "Connection error: " + e.message;
-  }
+    saveHistory(uPrompt, uPrompt, reply, imgPrev);
+  } catch (e) { loading.textContent = "Error: " + e.message; }
 }
 </script>
 </body>
