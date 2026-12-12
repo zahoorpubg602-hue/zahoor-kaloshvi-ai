@@ -1,0 +1,82 @@
+name: Build Android AAB and APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - name: Install Bubblewrap
+        run: npm install -g @bubblewrap/cli
+      - name: Generate Signing Key
+        run: |
+          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Zahoor Kaloshvi, OU=Dev, O=ZahoorAI, L=Wana, S=KP, C=PK"
+      - name: Create TWA Config
+        run: |
+          python3 -c '
+          d = "zahoorpubg602-hue." + "github" + ".io"
+          base = "https://" + d + "/zahoor-kaloshvi-ai/"
+          cfg = f"""{{
+            "packageId": "io.github.zahoorpubg602_hue.twa",
+            "host": "{d}",
+            "name": "Zahoor Kaloshvi AI",
+            "launcherName": "Zahoor AI",
+            "display": "standalone",
+            "themeColor": "#38BDF8",
+            "navigationColor": "#0F172A",
+            "navigationColorDark": "#0F172A",
+            "navigationDividerColor": "#0F172A",
+            "navigationDividerColorDark": "#0F172A",
+            "backgroundColor": "#0F172A",
+            "enableNotifications": true,
+            "startUrl": "/zahoor-kaloshvi-ai/",
+            "iconUrl": "{base}icon-512.png",
+            "maskableIconUrl": "{base}icon-512.png",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": {{ "path": "./android.keystore", "alias": "android" }},
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "{base}manifest.json",
+            "fallbackType": "customtabs",
+            "features": {{}},
+            "alphaDependencies": {{ "enabled": false }},
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "{base}",
+            "minSdkVersion": 21,
+            "orientation": "default",
+            "fingerprints": [],
+            "additionalTrustedOrigins": [],
+            "retainedBundles": [],
+            "appVersion": "1.0.0"
+          }}"""
+          open("twa-manifest.json", "w").write(cfg)
+          '
+      - name: Build AAB and APK
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: "123456"
+          BUBBLEWRAP_KEY_PASSWORD: "123456"
+        run: |
+          yes | bubblewrap update --skipVersionUpgrade
+          yes | bubblewrap build
+      - name: Upload Play Store AAB & APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zahoor-Kaloshvi-PlayStore-Files
+          path: |
+            *.aab
+            *.apk
+            android.keystore
