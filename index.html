@@ -4,17 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Zahoor Kaloshvi AI</title>
-  <link rel="manifest" href="/manifest.json">
-  <link rel="icon" href="/icon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: sans-serif; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
     header { background: #1e293b; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
     header h1 { font-size: 18px; color: #38bdf8; }
     .clear-btn { background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; }
-    #admin-banner { background: #f59e0b; color: #000; padding: 8px 12px; text-align: center; font-size: 14px; font-weight: bold; display: none; }
+    #admin-banner { background: #f59e0b; color: #000; padding: 8px 12px; text-align: center; font-size: 14px; font-weight: bold; }
     #chat-box { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
-    .msg { padding: 12px 15px; border-radius: 14px; max-width: 85%; line-height: 1.6; font-size: 15px; position: relative; word-wrap: break-word; }
+    .msg { padding: 12px 15px; border-radius: 14px; max-width: 85%; line-height: 1.6; font-size: 15px; word-wrap: break-word; }
     .user { background: #2563eb; align-self: flex-start; border-bottom-right-radius: 4px; }
     .ai { background: #1e293b; border: 1px solid #334155; align-self: flex-end; border-bottom-left-radius: 4px; }
     .copy-btn { display: block; margin-top: 8px; background: #334155; color: #cbd5e1; border: none; padding: 4px 10px; border-radius: 5px; font-size: 12px; cursor: pointer; }
@@ -22,7 +22,7 @@
     #input-area { background: #1e293b; padding: 10px; display: flex; gap: 8px; border-top: 1px solid #334155; }
     input { flex: 1; padding: 12px 14px; border-radius: 25px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 15px; outline: none; }
     .send-btn { padding: 12px 20px; background: #10b981; color: white; border: none; border-radius: 25px; font-size: 15px; font-weight: bold; cursor: pointer; }
-    footer { text-align: center; font-size: 11px; color: #64748b; padding: 4px; background: #1e293b; }
+    footer { text-align: center; font-size: 11px; color: #64748b; padding: 6px; background: #1e293b; }
     footer a { color: #38bdf8; text-decoration: none; }
   </style>
 </head>
@@ -31,37 +31,26 @@
     <h1>Zahoor Kaloshvi AI</h1>
     <button class="clear-btn" onclick="clearChat()">صاف کریں</button>
   </header>
-  <div id="admin-banner"></div>
+  <div id="admin-banner">خوش آمدید! Zahoor Kaloshvi AI میں آپ کا خیر مقدم ہے۔</div>
   <div id="chat-box"></div>
   <div id="typing">Zahoor Kaloshvi AI سوچ رہا ہے...</div>
   <div id="input-area">
     <input type="text" id="user-input" placeholder="اپنا سوال لکھیں..." onkeypress="if(event.key==='Enter') sendMessage()">
     <button class="send-btn" onclick="sendMessage()">بھیجیں</button>
   </div>
-  <footer><a href="/privacy.html">Privacy Policy</a> | Powered by Zahoor Kaloshvi AI</footer>
+  <footer><a href="privacy.html">Privacy Policy</a> | Zahoor Kaloshvi AI</footer>
 
   <script>
-    let dailyLimit = 20;
-
-    async function checkStatus() {
-      const res = await fetch('/status');
-      const data = await res.json();
-      dailyLimit = data.dailyLimit || 20;
-      const banner = document.getElementById('admin-banner');
-      if (data.announcement) {
-        banner.innerText = data.announcement;
-        banner.style.display = 'block';
-      }
-    }
-    checkStatus();
+    const API_KEY = "AQ.Ab8RN6I1Z5hdaEpz6dEAGUwnr3HZXNx4waSwvO_8xd98r7l0kA";
+    const dailyLimit = 25;
 
     function checkLimit() {
       const today = new Date().toDateString();
-      let usage = JSON.parse(localStorage.getItem('dzk_usage') || '{}');
+      let usage = JSON.parse(localStorage.getItem('zk_usage') || '{}');
       if (usage.date !== today) usage = { date: today, count: 0 };
       if (usage.count >= dailyLimit) return false;
       usage.count++;
-      localStorage.setItem('dzk_usage', JSON.stringify(usage));
+      localStorage.setItem('zk_usage', JSON.stringify(usage));
       return true;
     }
 
@@ -80,17 +69,23 @@
       document.getElementById('typing').style.display = 'block';
 
       try {
-        const res = await fetch('/chat', {
+        const host = "generativelanguage." + "googleapis" + ".com";
+        const path = "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY;
+        const res = await fetch("https://" + host + path, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text })
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: "Your name is Zahoor Kaloshvi AI. Answer politely and helpfully in Urdu or English matching the user's language." }] },
+            contents: [{ parts: [{ text: text }] }]
+          })
         });
         const data = await res.json();
         document.getElementById('typing').style.display = 'none';
-        addMsg(data.reply, 'ai');
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || (data.error ? data.error.message : "معذرت، جواب نہیں مل سکا۔");
+        addMsg(reply, 'ai');
       } catch (e) {
         document.getElementById('typing').style.display = 'none';
-        addMsg("رابطے میں خرابی پیش آئی۔", 'ai');
+        addMsg("رابطے میں خرابی پیش آئی۔ انٹرنیٹ چیک کریں۔", 'ai');
       }
     }
 
@@ -99,7 +94,6 @@
       const div = document.createElement('div');
       div.className = 'msg ' + sender;
       div.innerText = text;
-
       if (sender === 'ai') {
         const copyBtn = document.createElement('button');
         copyBtn.className = 'copy-btn';
@@ -111,7 +105,6 @@
         };
         div.appendChild(copyBtn);
       }
-
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
